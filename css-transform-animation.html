@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS 变换与动画 - 动感立方体</title>
+    <style>
+        /* ========== 全局 ========== */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #e0e0e0;
+            padding: 30px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #e94560;
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #f5f5f5;
+            margin-top: 40px;
+            border-left: 4px solid #e94560;
+            padding-left: 15px;
+        }
+        h3 {
+            color: #ccc;
+            margin-top: 25px;
+        }
+        .section {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            margin: 25px 0;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        pre {
+            background: #0d1117;
+            color: #c9d1d9;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            margin: 12px 0;
+            border: 1px solid #30363d;
+        }
+        .demo-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+        .demo-card {
+            background: rgba(255,255,255,0.08);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 180px;
+        }
+        .demo-card .label {
+            margin-top: 10px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* ========== 2D 变换示例块 ========== */
+        .box {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #e94560, #c23152);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.5s ease;
+            margin: 0 auto;
+        }
+        .box-normal { }  /* 正常 */
+        .box-rotate:hover { transform: rotate(45deg); }
+        .box-scale:hover { transform: scale(1.3); }
+        .box-skew:hover { transform: skew(15deg, 10deg); }
+        .box-translate:hover { transform: translate(30px, -20px); }
+        .box-combo:hover { transform: rotate(30deg) scale(1.2) translate(10px, -10px); }
+
+        /* ========== 3D 透视场景 ========== */
+        .scene-3d {
+            perspective: 600px;             /* 3D 透视距离 */
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+        }
+        .card-3d {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #e94560, #533483);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: transform 0.6s ease;
+            transform-style: preserve-3d;
+        }
+        .rotateX:hover { transform: rotateX(60deg); }
+        .rotateY:hover { transform: rotateY(60deg); }
+        .rotateZ:hover { transform: rotateZ(60deg); }
+        .rotate3d:hover { transform: rotate3d(1, 1, 0, 60deg); }
+
+        /* ========== 立方体 ========== */
+        .cube-scene {
+            perspective: 800px;
+            width: 200px;
+            height: 200px;
+            margin: 40px auto;
+        }
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;    /* 保持3D透视 */
+            animation: rotateCube 8s infinite linear;
+        }
+        .cube .side {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            opacity: 0.85;
+            border: 2px solid rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 8px;
+            backface-visibility: visible;
+        }
+        /* 前面 */
+        .front  {
+            background: rgba(233, 69, 96, 0.8);   /* 红 */
+            transform: translateZ(100px);
+        }
+        /* 后面 */
+        .back   {
+            background: rgba(83, 52, 131, 0.8);   /* 紫 */
+            transform: rotateY(180deg) translateZ(100px);
+        }
+        /* 右面 */
+        .right  {
+            background: rgba(46, 134, 193, 0.8);  /* 蓝 */
+            transform: rotateY(90deg) translateZ(100px);
+        }
+        /* 左面 */
+        .left   {
+            background: rgba(241, 196, 15, 0.8);  /* 黄 */
+            transform: rotateY(-90deg) translateZ(100px);
+        }
+        /* 顶面 */
+        .top    {
+            background: rgba(39, 174, 96, 0.8);   /* 绿 */
+            transform: rotateX(90deg) translateZ(100px);
+        }
+        /* 底面 */
+        .bottom {
+            background: rgba(230, 126, 34, 0.8);  /* 橙 */
+            transform: rotateX(-90deg) translateZ(100px);
+        }
+
+        /* 立方体旋转动画 */
+        @keyframes rotateCube {
+            0%   { transform: rotateX(0deg) rotateY(0deg); }
+            25%  { transform: rotateX(360deg) rotateY(90deg); }
+            50%  { transform: rotateX(360deg) rotateY(180deg); }
+            75%  { transform: rotateX(360deg) rotateY(270deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        /* ========== 动画关键帧演示 ========== */
+        .bouncing-ball {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #e94560);
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: bounce 2s infinite ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            30%  { transform: translateY(-80px); }
+            50%  { transform: translateY(0); }
+            70%  { transform: translateY(-40px); }
+            85%  { transform: translateY(0); }
+        }
+
+        .pulse-ring {
+            width: 80px;
+            height: 80px;
+            border: 4px solid #e94560;
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%   { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* ========== 导航栏 ========== */
+        .top-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .top-nav a {
+            display: inline-block;
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.08);
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .top-nav a:hover {
+            background: #e94560;
+            color: white;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .demo-row { flex-direction: column; }
+            .cube-scene { width: 150px; height: 150px; }
+            .cube .side { width: 150px; height: 150px; }
+            .front  { transform: translateZ(75px); }
+            .back   { transform: rotateY(180deg) translateZ(75px); }
+            .right  { transform: rotateY(90deg) translateZ(75px); }
+            .left   { transform: rotateY(-90deg) translateZ(75px); }
+            .top    { transform: rotateX(90deg) translateZ(75px); }
+            .bottom { transform: rotateX(-90deg) translateZ(75px); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>CSS 变换与动画</h1>
+    <p style="text-align: center; color: #aaa;">2D Transform · 3D Transform · Animation · 动感立方体</p>
+
+    <!-- 导航栏 -->
+    <div class="top-nav">
+        <a href="#transform2d">2D变换</a>
+        <a href="#transform3d">3D变换</a>
+        <a href="#animation">动画基础</a>
+        <a href="#keyframe">关键帧</a>
+        <a href="#cube">动感立方体</a>
+    </div>
+
+    <!-- ==================== 一、2D 变换 ==================== -->
+    <div class="section" id="transform2d">
+        <h2>一、2D 变换（transform）</h2>
+        <p>2D 变换坐标轴：X轴（水平向右），Y轴（垂直向下）。鼠标悬停看效果。</p>
+
+        <div class="demo-row">
+            <div class="demo-card">
+                <div class="box box-normal">正常</div>
+                <p class="label">正常状态</p>
+            </div>
+            <div class="demo-card">
+                <div class="box box-rotate">rotate(45deg)</div>
+                <p class="label">旋转 rotate</p>
+            </div>
+            <div class="demo-card">
+                <div class="box box-scale">scale(1.3)</div>
+                <p class="label">缩放 scale</p>
+            </div>
+            <div class="demo-card">
+                <div class="box box-skew">skew(15°,10°)</div>
+                <p class="label">倾斜 skew</p>
+            </div>
+            <div class="demo-card">
+                <div class="box box-translate">translate</div>
+                <p class="label">位移 translate</p>
+            </div>
+            <div class="demo-card">
+                <div class="box box-combo">组合变换</div>
+                <p class="label">rotate+scale+translate</p>
+            </div>
+        </div>
+
+        <h3>关键源码：</h3>
+        <pre>
+/* 旋转 */
+transform: rotate(45deg);
+
+/* 缩放 */
+transform: scale(1.3);
+
+/* 倾斜 */
+transform: skew(15deg, 10deg);
+
+/* 位移 */
+transform: translate(30px, -20px);
+
+/* 组合 */
+transform: rotate(30deg) scale(1.2) translate(10px, -10px);</pre>
+    </div>
+
+    <!-- ==================== 二、3D 变换 ==================== -->
+    <div class="section" id="transform3d">
+        <h2>二、3D 变换</h2>
+        <p>3D 变换增加了 Z 轴（由屏幕指向外）。需要给<strong>父元素</strong>设置 <code>perspective</code> 来获得透视效果（远小近大）。鼠标悬停看效果。</p>
+
+        <div class="demo-row">
+            <div class="demo-card">
+                <div class="scene-3d">
+                    <div class="card-3d rotateX">rotateX</div>
+                </div>
+                <p class="label">绕 X 轴旋转</p>
+            </div>
+            <div class="demo-card">
+                <div class="scene-3d">
+                    <div class="card-3d rotateY">rotateY</div>
+                </div>
+                <p class="label">绕 Y 轴旋转</p>
+            </div>
+            <div class="demo-card">
+                <div class="scene-3d">
+                    <div class="card-3d rotateZ">rotateZ</div>
+                </div>
+                <p class="label">绕 Z 轴旋转</p>
+            </div>
+            <div class="demo-card">
+                <div class="scene-3d">
+                    <div class="card-3d rotate3d">rotate3d</div>
+                </div>
+                <p class="label">3D 综合旋转</p>
+            </div>
+        </div>
+
+        <h3>关键源码：</h3>
+        <pre>
+/* 父元素设置透视距离 */
+.scene-3d {
+    perspective: 600px;          /* 值越小，透视越强烈 */
+}
+
+/* 子元素保持3D空间 */
+.card-3d {
+    transform-style: preserve-3d;
+}
+
+/* 绕各轴旋转 */
+.rotateX:hover { transform: rotateX(60deg); }
+.rotateY:hover { transform: rotateY(60deg); }
+.rotateZ:hover { transform: rotateZ(60deg); }</pre>
+    </div>
+
+    <!-- ==================== 三、动画基础 ==================== -->
+    <div class="section" id="animation">
+        <h2>三、CSS 动画（@keyframes + animation）</h2>
+        <p>定义一个动画，最重要的是定义好<strong>开头、结束和中间的关键帧</strong>，其余部分由系统自行补足。</p>
+
+        <div class="demo-row">
+            <div class="demo-card">
+                <div class="bouncing-ball"></div>
+                <p class="label">弹跳小球</p>
+            </div>
+            <div class="demo-card">
+                <div class="pulse-ring"></div>
+                <p class="label">脉冲波纹</p>
+            </div>
+        </div>
+
+        <h3>关键源码：</h3>
+        <pre>
+/* 定义动画 */
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    30%  { transform: translateY(-80px); }
+    50%  { transform: translateY(0); }
+    70%  { transform: translateY(-40px); }
+    85%  { transform: translateY(0); }
+}
+
+/* 引用动画 */
+.bouncing-ball {
+    animation: bounce 2s infinite ease-in-out;
+    /*       名称   时长 重复   缓动函数 */
+}
+
+/* 脉冲动画 */
+@keyframes pulse {
+    0%   { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}</pre>
+    </div>
+
+    <!-- ==================== 四、关键帧详解 ==================== -->
+    <div class="section" id="keyframe">
+        <h2>四、关键帧（@keyframes）详解</h2>
+        <p>关键帧用百分比表示动画进度，<code>from</code> = 0%，<code>to</code> = 100%。中间可以插入任意多个关键帧。</p>
+
+        <pre>
+@keyframes ball {
+    from { /* 起始样式，等同 0% */ }
+    24%  { /* 第一个关键帧，根据时间估计 */ }
+    50%  { /* 第二个关键帧 */ }
+    73%  { /* 第三个关键帧 */ }
+    to   { /* 结束样式，等同 100% */ }
+}
+
+/* 然后在元素上引用 */
+div {
+    animation: ball 4s infinite; /* 4秒播完，反复播放 */
+}</pre>
+
+        <h3>animation 常用子属性：</h3>
+        <table style="width:100%; border-collapse: collapse; color: #e0e0e0;">
+            <tr style="background: rgba(255,255,255,0.1);">
+                <th style="padding: 10px; text-align: left;">属性</th>
+                <th style="padding: 10px; text-align: left;">说明</th>
+                <th style="padding: 10px; text-align: left;">示例</th>
+            </tr>
+            <tr>
+                <td style="padding: 10px;">animation-name</td>
+                <td style="padding: 10px;">动画名称</td>
+                <td style="padding: 10px;"><code>bounce</code></td>
+            </tr>
+            <tr>
+                <td style="padding: 10px;">animation-duration</td>
+                <td style="padding: 10px;">动画时长</td>
+                <td style="padding: 10px;"><code>2s</code></td>
+            </tr>
+            <tr>
+                <td style="padding: 10px;">animation-iteration-count</td>
+                <td style="padding: 10px;">播放次数</td>
+                <td style="padding: 10px;"><code>infinite</code>（无限）</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px;">animation-timing-function</td>
+                <td style="padding: 10px;">缓动函数</td>
+                <td style="padding: 10px;"><code>ease-in-out</code></td>
+            </tr>
+            <tr>
+                <td style="padding: 10px;">animation-delay</td>
+                <td style="padding: 10px;">延迟播放</td>
+                <td style="padding: 10px;"><code>0.5s</code></td>
+            </tr>
+            <tr>
+                <td style="padding: 10px;">animation-direction</td>
+                <td style="padding: 10px;">是否反向</td>
+                <td style="padding: 10px;"><code>alternate</code></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ==================== 五、动感立方体 ==================== -->
+    <div class="section" id="cube">
+        <h2>五、动感立方体</h2>
+        <p>六个面各自旋转、位移到正确位置，父元素用 <code>transform-style: preserve-3d</code> 保持3D透视，配合 <code>@keyframes</code> 动画旋转。</p>
+
+        <div class="cube-scene">
+            <div class="cube">
+                <div class="side front">前</div>
+                <div class="side back">后</div>
+                <div class="side right">右</div>
+                <div class="side left">左</div>
+                <div class="side top">上</div>
+                <div class="side bottom">下</div>
+            </div>
+        </div>
+
+        <h3>完整源码：</h3>
+        <pre>
+/* 场景透视 */
+.cube-scene {
+    perspective: 800px;
+}
+
+/* 立方体容器 */
+.cube {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    transform-style: preserve-3d;          /* 保持3D空间 */
+    animation: rotateCube 8s infinite linear;
+}
+
+/* 六个面 - 先统一样式，再各自定位 */
+.cube .side {
+    position: absolute;
+    width: 200px; height: 200px;
+    opacity: 0.85;
+    border: 2px solid rgba(255,255,255,0.3);
+}
+
+/* 每个面位移到正确位置 */
+.front  { transform: translateZ(100px); }                    /* 向前平移一半边长 */
+.back   { transform: rotateY(180deg) translateZ(100px); }    /* 转180°再往前 */
+.right  { transform: rotateY(90deg) translateZ(100px); }     /* 右转90°再往前 */
+.left   { transform: rotateY(-90deg) translateZ(100px); }    /* 左转90°再往前 */
+.top    { transform: rotateX(90deg) translateZ(100px); }     /* 上转90°再往前 */
+.bottom { transform: rotateX(-90deg) translateZ(100px); }    /* 下转90°再往前 */
+
+/* 旋转动画 */
+@keyframes rotateCube {
+    0%   { transform: rotateX(0deg) rotateY(0deg); }
+    100% { transform: rotateX(360deg) rotateY(360deg); }
+}</pre>
+
+        <h3>核心思路：</h3>
+        <ol>
+            <li>在父元素的三维空间中，用 <strong>rotate + translate</strong> 把六个面安放到正确位置。</li>
+            <li>边长 200px，translateZ 一半 = <strong>100px</strong>。</li>
+            <li>哪个面朝向哪边，就先 <strong>rotate</strong> 让它的正面朝向目标方向，再 <strong>translateZ</strong> 推出去。</li>
+            <li>用 <code>@keyframes</code> 给父元素加旋转动画，整个立方体就转起来了。</li>
+        </ol>
+    </div>
+
+</body>
+</html>

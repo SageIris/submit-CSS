@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS 布局练习 - 多列 · Flexbox · Grid</title>
+    <style>
+        /* ========== 全局 ========== */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f7f6;
+            color: #333;
+            padding: 30px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #2E4A42;
+            border-bottom: 2px solid #d0dfda;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2E4A42;
+            margin-top: 35px;
+        }
+        h3 {
+            color: #4A5C56;
+            margin-top: 20px;
+        }
+        .section {
+            background: white;
+            padding: 30px;
+            margin: 25px 0;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            margin: 12px 0;
+        }
+        .demo-box {
+            background: #E8EFEC;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        .item {
+            background: #3b9e9a;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            min-width: 60px;
+        }
+        .item:nth-child(even) {
+            background: #e07b5a;
+        }
+        .item:nth-child(3n) {
+            background: #5a67d8;
+        }
+
+        /* ========== 导航栏（固定顶部） ========== */
+        .top-nav {
+            background: #2E4A42;
+            padding: 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .top-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .top-nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px 20px;
+            transition: background 0.25s;
+        }
+        .top-nav a:hover {
+            background: #3d6658;
+        }
+
+        /* ========== 一、多列布局 ========== */
+        .multi-col {
+            column-count: 3;               /* 3列 */
+            column-gap: 30px;              /* 列间距 */
+            column-rule: 2px dashed #b0c7be; /* 列分隔线 */
+            font-size: 1em;
+            line-height: 1.8;
+            text-align: justify;
+        }
+        .multi-col h3 {
+            column-span: all;              /* 标题跨所有列 */
+            margin-top: 0;
+        }
+
+        /* ========== 二、Flexbox 布局示例 ========== */
+        .flex-container {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .flex-row {
+            flex-direction: row;           /* 默认：主轴横向 */
+        }
+        .flex-column {
+            flex-direction: column;        /* 主轴纵向 */
+        }
+        .flex-wrap {
+            flex-wrap: wrap;               /* 允许换行 */
+        }
+        .flex-center {
+            justify-content: center;       /* 主轴居中 */
+            align-items: center;           /* 交叉轴居中 */
+            height: 150px;
+            border: 2px dashed #b0c7be;
+        }
+        .flex-between {
+            justify-content: space-between; /* 两端对齐 */
+        }
+        .flex-grow-demo .item {
+            flex-grow: 1;                  /* 等分剩余空间 */
+        }
+        .flex-grow-demo .grow-2 {
+            flex-grow: 2;                  /* 占2份 */
+        }
+
+        /* 骰子布局（Flexbox实现） */
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 12px;
+            display: flex;
+            padding: 8px;
+            gap: 5px;
+            margin: 8px;
+        }
+        .dice .dot {
+            width: 18px;
+            height: 18px;
+            background: #333;
+            border-radius: 50%;
+        }
+        .dice-1 { justify-content: center; align-items: center; }
+        .dice-2 { justify-content: space-between; }
+        .dice-2 .dot:last-child { align-self: flex-end; }
+        .dice-3 { justify-content: space-between; }
+        .dice-3 .dot:nth-child(2) { align-self: center; }
+        .dice-3 .dot:nth-child(3) { align-self: flex-end; }
+        .dice-4 { flex-wrap: wrap; justify-content: space-between; align-content: space-between; }
+        .dice-4 .dot { width: 18px; height: 18px; }
+        .dice-4 .row { width: 100%; display: flex; justify-content: space-between; }
+        .dice-5 { flex-wrap: wrap; justify-content: space-between; }
+        .dice-5 .center-dot { width: 100%; display: flex; justify-content: center; }
+        .dice-6 { flex-wrap: wrap; justify-content: space-between; align-content: space-between; }
+        .dice-6 .row { width: 100%; display: flex; justify-content: space-between; }
+
+        /* 微信聊天界面 */
+        .chat-box {
+            width: 350px;
+            background: #e8e8e8;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .chat-msg {
+            display: flex;
+            margin: 10px 0;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .chat-msg.self {
+            flex-direction: row-reverse;
+        }
+        .chat-msg .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3b9e9a;
+            color: white;
+            text-align: center;
+            line-height: 40px;
+        }
+        .chat-msg .bubble {
+            background: white;
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 200px;
+        }
+        .chat-msg.self .bubble {
+            background: #95ec69;
+        }
+
+        /* ========== 三、Grid 布局示例 ========== */
+        .grid-container {
+            display: grid;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .grid-3col {
+            grid-template-columns: repeat(3, 1fr);  /* 3等分列 */
+        }
+        .grid-span {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        .grid-span .span-2 {
+            grid-column: span 2;           /* 跨2列 */
+        }
+        .grid-span .span-3 {
+            grid-column: span 3;
+        }
+
+        /* Grid 骰子 */
+        .grid-dice {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            padding: 8px;
+            gap: 4px;
+            margin: 8px;
+        }
+        .grid-dice .dot {
+            width: 16px;
+            height: 16px;
+            background: #333;
+            border-radius: 50%;
+            place-self: center;
+        }
+
+        /* ========== 四、商品卡片布局（Flex & Grid） ========== */
+        .product-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .product-card {
+            width: 200px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .product-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+        }
+        .product-card .info {
+            padding: 12px;
+        }
+        .product-card .info h4 {
+            margin: 0 0 5px 0;
+            color: #2E4A42;
+        }
+        .product-card .info .price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .product-card .info .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.85rem;
+            margin-left: 8px;
+        }
+
+        .product-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>CSS 布局练习</h1>
+
+    <!-- 顶部导航 -->
+    <nav class="top-nav">
+        <ul>
+            <li><a href="#multicol">多列布局</a></li>
+            <li><a href="#flexbox">Flexbox</a></li>
+            <li><a href="#flex-examples">Flex案例</a></li>
+            <li><a href="#flex-dice">Flex骰子</a></li>
+            <li><a href="#grid">Grid布局</a></li>
+            <li><a href="#grid-dice">Grid骰子</a></li>
+            <li><a href="#products">商品卡片</a></li>
+        </ul>
+    </nav>
+
+    <!-- ==================== 一、多列布局 ==================== -->
+    <div class="section" id="multicol">
+        <h2>一、多列布局（column-count）</h2>
+        <p>使用 <code>column-count: 3</code> 实现三列报纸式排版，标题用 <code>column-span: all</code> 跨列。</p>
+
+        <div class="multi-col demo-box">
+            <h3>这是人民网北京2月24日电（记者刘阳）</h3>
+            <p>国家发展改革委近日发出通知，决定自2月25日零时起，将汽、柴油价格每吨分别提高300元和290元。折算到90号汽油和0号柴油（全国平均）每升最高零售价分别提高0.22元和0.25元。此次成品油价格调整是2013年以来的第二次上调，距上次油价上调仅过了两周时间。</p>
+            <p>通知要求，中石油、中石化、中海油三大公司要组织好成品油生产和调运，确保春耕期间成品油市场稳定供应，严格执行国家价格政策。各级价格主管部门要加大市场监督检查力度，严厉查处不执行国家价格政策的行为，维护正常市场秩序。</p>
+            <p>同时，国家发改委表示，此次油价上调主要是受国际油价持续上涨的影响。近期，受中东地缘政治等因素影响，国际油价持续高位震荡，国内成品油价格调整窗口再次打开。按照现行成品油价格形成机制，当国际市场原油连续22个工作日移动平均价格变化超过4%时，可相应调整国内成品油价格。</p>
+        </div>
+
+        <h3>关键源码：</h3>
+        <pre>
+.multi-col {
+    column-count: 3;              /* 3列 */
+    column-gap: 30px;             /* 列间距 */
+    column-rule: 2px dashed #b0c7be; /* 列分隔线 */
+}
+.multi-col h3 {
+    column-span: all;             /* 标题跨所有列 */
+}</pre>
+    </div>
+
+    <!-- ==================== 二、Flexbox 基础属性 ==================== -->
+    <div class="section" id="flexbox">
+        <h2>二、Flexbox 弹性布局</h2>
+
+        <h3>1. flex-direction（主轴方向）</h3>
+        <p><strong>row（默认）</strong>：从左到右</p>
+        <div class="flex-container flex-row demo-box">
+            <div class="item">1</div><div class="item">2</div><div class="item">3</div>
+        </div>
+        <p><strong>column</strong>：从上到下</p>
+        <div class="flex-container flex-column demo-box">
+            <div class="item">1</div><div class="item">2</div><div class="item">3</div>
+        </div>
+
+        <h3>2. justify-content（主轴对齐）</h3>
+        <p><strong>flex-start（默认）</strong></p>
+        <div class="flex-container demo-box" style="justify-content: flex-start;">
+            <div class="item">1</div><div class="item">2</div><div class="item">3</div>
+        </div>
+        <p><strong>center</strong></p>
+        <div class="flex-container demo-box" style="justify-content: center;">
+            <div class="item">1</div><div class="item">2</div><div class="item">3</div>
+        </div>
+        <p><strong>space-between</strong></p>
+        <div class="flex-container flex-between demo-box">
+            <div class="item">1</div><div class="item">2</div><div class="item">3</div>
+        </div>
+
+        <h3>3. flex-wrap（换行）</h3>
+        <div class="flex-container flex-wrap demo-box">
+            <div class="item">1</div><div class="item">2</div><div class="item">3</div>
+            <div class="item">4</div><div class="item">5</div><div class="item">6</div>
+            <div class="item">7</div><div class="item">8</div>
+        </div>
+
+        <h3>4. flex-grow（分配剩余空间）</h3>
+        <div class="flex-container flex-grow-demo demo-box">
+            <div class="item">flex-grow:1</div>
+            <div class="item grow-2">flex-grow:2</div>
+            <div class="item">flex-grow:1</div>
+        </div>
+
+        <h3>5. 居中（Flexbox 实现）</h3>
+        <div class="flex-center demo-box">
+            <div class="item">水平+垂直居中</div>
+        </div>
+        <pre>
+.flex-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 150px;
+}</pre>
+    </div>
+
+    <!-- ==================== 三、Flexbox 案例 ==================== -->
+    <div class="section" id="flex-examples">
+        <h2>三、Flexbox 案例</h2>
+
+        <h3>案例1：微信聊天界面</h3>
+        <div class="chat-box demo-box">
+            <div class="chat-msg">
+                <div class="avatar">A</div>
+                <div class="bubble">你好呀！</div>
+            </div>
+            <div class="chat-msg self">
+                <div class="avatar">我</div>
+                <div class="bubble">下午有空吗？</div>
+            </div>
+            <div class="chat-msg">
+                <div class="avatar">A</div>
+                <div class="bubble">有呀，几点？</div>
+            </div>
+            <div class="chat-msg self">
+                <div class="avatar">我</div>
+                <div class="bubble">三点咖啡厅见~</div>
+            </div>
+        </div>
+
+        <h3>案例2：导航栏（Flexbox 实现）</h3>
+        <div class="demo-box" style="display: flex; gap: 0; border-radius: 10px; overflow: hidden;">
+            <div style="flex: 1; background: #2E4A42; color: white; padding: 12px; text-align: center;">首页</div>
+            <div style="flex: 1; background: #3d6658; color: white; padding: 12px; text-align: center;">产品</div>
+            <div style="flex: 1; background: #2E4A42; color: white; padding: 12px; text-align: center;">关于</div>
+            <div style="flex: 1; background: #3d6658; color: white; padding: 12px; text-align: center;">联系</div>
+        </div>
+    </div>
+
+    <!-- ==================== 四、Flexbox 骰子 ==================== -->
+    <div class="section" id="flex-dice">
+        <h2>四、Flexbox 骰子布局</h2>
+        <p>用 Flexbox 实现骰子1~6点：</p>
+        <div class="flex-container flex-wrap">
+            <!-- 骰子1 -->
+            <div class="dice dice-1"><div class="dot"></div></div>
+            <!-- 骰子2 -->
+            <div class="dice dice-2"><div class="dot"></div><div class="dot"></div></div>
+            <!-- 骰子3 -->
+            <div class="dice dice-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <!-- 骰子4：4个点 -->
+            <div class="dice dice-4">
+                <div class="row"><span class="dot"></span><span class="dot"></span></div>
+                <div class="row"><span class="dot"></span><span class="dot"></span></div>
+            </div>
+            <!-- 骰子5 -->
+            <div class="dice dice-5">
+                <div class="row"><span class="dot"></span><span class="dot"></span></div>
+                <div class="center-dot"><span class="dot"></span></div>
+                <div class="row"><span class="dot"></span><span class="dot"></span></div>
+            </div>
+            <!-- 骰子6 -->
+            <div class="dice dice-6">
+                <div class="row"><span class="dot"></span><span class="dot"></span></div>
+                <div class="row"><span class="dot"></span><span class="dot"></span></div>
+                <div class="row"><span class="dot"></span><span class="dot"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 五、Grid 布局 ==================== -->
+    <div class="section" id="grid">
+        <h2>五、Grid 网格布局</h2>
+
+        <h3>1. 基础网格（3列等分）</h3>
+        <div class="grid-container grid-3col demo-box">
+            <div class="item">1</div><div class="item">2</div><div class="item">3</div>
+            <div class="item">4</div><div class="item">5</div><div class="item">6</div>
+        </div>
+        <pre>
+.grid-3col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}</pre>
+
+        <h3>2. 跨列网格</h3>
+        <div class="grid-container grid-span demo-box">
+            <div class="item span-2">跨2列</div>
+            <div class="item">1</div>
+            <div class="item">2</div>
+            <div class="item span-3">跨3列</div>
+            <div class="item">3</div>
+        </div>
+        <pre>
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: span 3; }</pre>
+
+        <h3>3. Grid 与 Flex 对比</h3>
+        <table border="1" cellpadding="10" style="border-collapse: collapse; width: 100%;">
+            <tr style="background: #E8EFEC;">
+                <th>特性</th>
+                <th>Flexbox</th>
+                <th>Grid</th>
+            </tr>
+            <tr>
+                <td>维度</td>
+                <td>一维（主轴方向）</td>
+                <td>二维（行+列）</td>
+            </tr>
+            <tr>
+                <td>适用场景</td>
+                <td>导航栏、居中、卡片排列</td>
+                <td>整体页面布局、复杂网格</td>
+            </tr>
+            <tr>
+                <td>浏览器支持</td>
+                <td>极好</td>
+                <td>很好（IE11部分支持）</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ==================== 六、Grid 骰子 ==================== -->
+    <div class="section" id="grid-dice">
+        <h2>六、Grid 骰子布局</h2>
+        <p>用 Grid 实现骰子1~6点：</p>
+        <div class="flex-container flex-wrap">
+            <!-- 骰子1 -->
+            <div class="grid-dice">
+                <div class="dot" style="grid-area: 2 / 2;"></div>
+            </div>
+            <!-- 骰子2 -->
+            <div class="grid-dice">
+                <div class="dot" style="grid-area: 1 / 3;"></div>
+                <div class="dot" style="grid-area: 3 / 1;"></div>
+            </div>
+            <!-- 骰子3 -->
+            <div class="grid-dice">
+                <div class="dot" style="grid-area: 1 / 3;"></div>
+                <div class="dot" style="grid-area: 2 / 2;"></div>
+                <div class="dot" style="grid-area: 3 / 1;"></div>
+            </div>
+            <!-- 骰子4 -->
+            <div class="grid-dice">
+                <div class="dot" style="grid-area: 1 / 1;"></div>
+                <div class="dot" style="grid-area: 1 / 3;"></div>
+                <div class="dot" style="grid-area: 3 / 1;"></div>
+                <div class="dot" style="grid-area: 3 / 3;"></div>
+            </div>
+            <!-- 骰子5 -->
+            <div class="grid-dice">
+                <div class="dot" style="grid-area: 1 / 1;"></div>
+                <div class="dot" style="grid-area: 1 / 3;"></div>
+                <div class="dot" style="grid-area: 2 / 2;"></div>
+                <div class="dot" style="grid-area: 3 / 1;"></div>
+                <div class="dot" style="grid-area: 3 / 3;"></div>
+            </div>
+            <!-- 骰子6 -->
+            <div class="grid-dice">
+                <div class="dot" style="grid-area: 1 / 1;"></div>
+                <div class="dot" style="grid-area: 1 / 3;"></div>
+                <div class="dot" style="grid-area: 2 / 1;"></div>
+                <div class="dot" style="grid-area: 2 / 3;"></div>
+                <div class="dot" style="grid-area: 3 / 1;"></div>
+                <div class="dot" style="grid-area: 3 / 3;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 七、商品卡片布局 ==================== -->
+    <div class="section" id="products">
+        <h2>七、商品卡片布局（Flexbox vs Grid）</h2>
+
+        <h3>用 Flexbox 实现</h3>
+        <div class="product-grid demo-box">
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/f8d7da/d44?text=时尚女装" alt="商品">
+                <div class="info"><h4>时尚女装</h4><span class="price">¥999</span><span class="old-price">¥8580</span></div>
+            </div>
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/d4e6f1/2980b9?text=优雅知性" alt="商品">
+                <div class="info"><h4>换型优雅而知性</h4><span class="price">¥458</span></div>
+            </div>
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/f9e79f/7d6608?text=买一送一" alt="商品">
+                <div class="info"><h4>买一送一送卡包</h4><span class="price">¥30</span></div>
+            </div>
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/e8daef/6c3483?text=真皮女鞋" alt="商品">
+                <div class="info"><h4>红蜻蜓真皮女鞋</h4><span class="price">¥269</span><span class="old-price">¥239</span></div>
+            </div>
+        </div>
+
+        <h3>用 Grid 实现</h3>
+        <div class="product-grid-2 demo-box">
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/f8d7da/d44?text=时尚女装" alt="商品">
+                <div class="info"><h4>时尚女装</h4><span class="price">¥999</span><span class="old-price">¥8580</span></div>
+            </div>
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/d4e6f1/2980b9?text=优雅知性" alt="商品">
+                <div class="info"><h4>换型优雅而知性</h4><span class="price">¥458</span></div>
+            </div>
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/f9e79f/7d6608?text=买一送一" alt="商品">
+                <div class="info"><h4>买一送一送卡包</h4><span class="price">¥30</span></div>
+            </div>
+            <div class="product-card">
+                <img src="https://placehold.co/400x300/e8daef/6c3483?text=真皮女鞋" alt="商品">
+                <div class="info"><h4>红蜻蜓真皮女鞋</h4><span class="price">¥269</span><span class="old-price">¥239</span></div>
+            </div>
+        </div>
+
+        <h3>Flexbox vs Grid 关键源码对比：</h3>
+        <pre>
+/* Flexbox 实现 */
+.product-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* Grid 实现 */
+.product-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}</pre>
+    </div>
+
+</body>
+</html>

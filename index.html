@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS 综合练习作业</title>
+    <style>
+        :root {
+            --bg: #0a0a14;
+            --card-bg: #1a1a2e;
+            --accent: #e94560;
+            --accent2: #533483;
+            --text: #eaeaea;
+            --text-dim: #888;
+            --radius: 18px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(83, 52, 131, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 80%, rgba(233, 69, 96, 0.05) 0%, transparent 60%);
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .header .icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #e94560, #ff6b7f, #533483);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        .header .sub {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            letter-spacing: 2px;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .task-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: var(--card-bg);
+            padding: 22px 26px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .task-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%) scaleY(0);
+            width: 4px;
+            height: 60%;
+            background: var(--accent);
+            border-radius: 0 4px 4px 0;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .task-card:hover {
+            transform: translateX(6px);
+            border-color: rgba(233, 69, 96, 0.3);
+            box-shadow: 0 8px 25px rgba(233, 69, 96, 0.08);
+        }
+        .task-card:hover::before {
+            transform: translateY(-50%) scaleY(1);
+        }
+
+        .task-card .num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: rgba(233, 69, 96, 0.25);
+            min-width: 50px;
+            text-align: center;
+            transition: color 0.3s;
+        }
+        .task-card:hover .num {
+            color: var(--accent);
+        }
+
+        .task-card .info {
+            flex: 1;
+        }
+        .task-card .info h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .task-card .info p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .task-card .arrow {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        .task-card:hover .arrow {
+            color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        @media (max-width: 500px) {
+            .task-card {
+                padding: 16px 14px;
+                gap: 10px;
+            }
+            .header h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div class="icon">🎯</div>
+            <h1>CSS 综合练习合集</h1>
+            <p class="sub">导航 · 定位 · 购物车 · 动画 · 布局</p>
+        </div>
+
+        <div class="task-list">
+            <!-- 导航菜单 -->
+            <a href="css-interactive-effects.html" class="task-card">
+                <div class="num">01</div>
+                <div class="info">
+                    <h3>导航菜单制作</h3>
+                    <p>悬停下拉菜单 · :hover 与 :focus 效果</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <!-- 浮动练习 -->
+            <a href="css-float-display.html" class="task-card">
+                <div class="num">02</div>
+                <div class="info">
+                    <h3>浮动练习</h3>
+                    <p>文字环绕 · display 类型 · 清除浮动</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <!-- 定位练习 -->
+            <a href="css-float-display.html" class="task-card">
+                <div class="num">03</div>
+                <div class="info">
+                    <h3>定位练习</h3>
+                    <p>relative · absolute · fixed · 促销标志</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <!-- 图标字体与购物车 -->
+            <a href="icon-shopping-cart.html" class="task-card">
+                <div class="num">04</div>
+                <div class="info">
+                    <h3>图标字体与购物车</h3>
+                    <p>Font Awesome 图标 · 购物车角标与面板</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <!-- 动感立方体 -->
+            <a href="css-transform-animation.html" class="task-card">
+                <div class="num">05</div>
+                <div class="info">
+                    <h3>CSS 动画 — 动感立方体</h3>
+                    <p>2D / 3D 变换 · @keyframes 动画 · 旋转立方体</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+
+            <!-- 主流布局 -->
+            <a href="css-layout-practice.html" class="task-card">
+                <div class="num">06</div>
+                <div class="info">
+                    <h3>主流布局 — Flexbox</h3>
+                    <p>多列布局 · Flexbox · Grid · 骰子 · 商品卡片</p>
+                </div>
+                <span class="arrow">→</span>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>📦 代码仓库：
+                <a href="https://github.com/SageIris/CSS-index" target="_blank">github.com/SageIris/CSS-index</a>
+            </p>
+            <p style="margin-top: 5px;">&copy; 2026 Iris · CSS 练习作业</p>
+        </div>
+    </div>
+
+</body>
+</html>

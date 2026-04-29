@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS 定位练习 - relative / absolute / fixed / 悬停动效 / 促销标志</title>
+    <style>
+        /* ========== 通用样式 ========== */
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background-color: #f5f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #2E4A42;
+            border-bottom: 2px solid #d0dfda;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2E4A42;
+            margin-top: 30px;
+        }
+        .section {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            margin: 10px 0;
+        }
+
+        /* ========== 练习1：相对定位 relative ========== */
+        .rel-demo {
+            background: #E8EFEC;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .rel-box {
+            display: inline-block;
+            width: 100px;
+            height: 60px;
+            background: #3b9e9a;
+            color: white;
+            text-align: center;
+            line-height: 60px;
+            margin: 10px;
+            border-radius: 6px;
+        }
+        .rel-offset {
+            position: relative;          /* 相对定位 */
+            top: 15px;                   /* 向下偏移 15px */
+            left: 15px;                  /* 向右偏移 15px */
+            background: #e07b5a;         /* 换个颜色区分 */
+        }
+
+        /* ========== 练习2：绝对定位 absolute ========== */
+        .abs-container {
+            position: relative;          /* 父元素作为定位参照 */
+            width: 400px;
+            height: 250px;
+            background: #E8EFEC;
+            border: 2px dashed #b0c7be;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .abs-box {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            line-height: 80px;
+            font-size: 0.85rem;
+        }
+        .abs-top-left {
+            top: 10px;
+            left: 10px;
+            background: #3b9e9a;
+        }
+        .abs-top-right {
+            top: 10px;
+            right: 10px;
+            background: #e07b5a;
+        }
+        .abs-center {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #5a67d8;
+        }
+        .abs-bottom-left {
+            bottom: 10px;
+            left: 10px;
+            background: #c59b3b;
+        }
+        .abs-bottom-right {
+            bottom: 10px;
+            right: 10px;
+            background: #9b3bc5;
+        }
+
+        /* ========== 练习3：固定定位 fixed ========== */
+        .fixed-top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #2E4A42;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+            z-index: 1000;
+            font-size: 0.9rem;
+        }
+
+        /* ========== 练习4：bilibili 悬停动效 ========== */
+        .bili-card {
+            position: relative;          /* 参照容器 */
+            width: 300px;
+            height: 200px;
+            overflow: hidden;            /* 遮罩超出部分隐藏 */
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+        .bili-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* 遮罩层 */
+        .bili-mask {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 0;                   /* 初始高度 0 */
+            background: rgba(0, 0, 0, 0.55);  /* 半透明黑色遮罩 */
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: height 0.35s ease;   /* 高度过渡动画 */
+            overflow: hidden;
+        }
+        /* 播放按钮 */
+        .bili-play {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            opacity: 0;                  /* 初始透明 */
+            transition: opacity 0.25s ease 0.15s;  /* 延迟 0.15s 出现 */
+            pointer-events: none;
+        }
+        /* 鼠标悬停时 */
+        .bili-card:hover .bili-mask {
+            height: 100%;                /* 遮罩升起到全高 */
+        }
+        .bili-card:hover .bili-play {
+            opacity: 1;                  /* 播放按钮显现 */
+        }
+
+        /* ========== 练习5：促销标志 ========== */
+        .item {
+            width: 414px;
+            margin: 20px;
+            display: inline-block;
+            vertical-align: top;
+        }
+        .item img {
+            width: 100%;
+            display: block;
+            border-radius: 8px;
+        }
+        .prompt {
+            position: relative;          /* 让促销标志以此为参照 */
+        }
+        /* 左上促销标志 */
+        .prompt::before {
+            content: url('促销标志-左上.png');
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+        /* 右下促销标志 */
+        .prompt::after {
+            content: url('促销标志-右下.png');
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 固定定位顶部栏 -->
+    <div class="fixed-top-bar">
+        📌 这是固定定位（position: fixed）的顶部栏 — 滚动页面它不动
+    </div>
+
+    <h1 style="margin-top: 50px;">CSS 定位练习</h1>
+
+    <!-- ==================== 练习1：相对定位 ==================== -->
+    <div class="section">
+        <h2>一、相对定位 position: relative</h2>
+        <p>相对定位：元素<strong>相对于自己原本的位置</strong>偏移，但<strong>原来的空间仍保留</strong>，其他元素不会顶上来。</p>
+        <div class="rel-demo">
+            <div class="rel-box">正常1</div>
+            <div class="rel-box rel-offset">偏移了</div>
+            <div class="rel-box">正常2</div>
+        </div>
+        <p style="margin-top: 25px;">👆 注意："偏移了"那个块向下向右移动了，但它原来的位置还空着。</p>
+        <pre>
+.positioned {
+    position: relative;
+    top: 15px;      /* 向下偏移 */  
+    left: 15px;     /* 向右偏移 */
+}</pre>
+    </div>
+
+    <!-- ==================== 练习2：绝对定位 ==================== -->
+    <div class="section">
+        <h2>二、绝对定位 position: absolute</h2>
+        <p>绝对定位：元素<strong>脱离文档流</strong>，相对于<strong>最近的已定位祖先元素</strong>（没有则相对于 body）定位。</p>
+        <div class="abs-container">
+            <div class="abs-box abs-top-left">左上</div>
+            <div class="abs-box abs-top-right">右上</div>
+            <div class="abs-box abs-center">居中</div>
+            <div class="abs-box abs-bottom-left">左下</div>
+            <div class="abs-box abs-bottom-right">右下</div>
+        </div>
+        <pre>
+/* 父元素必须设置 position: relative 作为参照 */
+.abs-container {
+    position: relative;
+}
+.abs-box {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}</pre>
+    </div>
+
+    <!-- ==================== 练习3：固定定位 ==================== -->
+    <div class="section">
+        <h2>三、固定定位 position: fixed</h2>
+        <p>固定定位：元素<strong>相对于浏览器窗口</strong>定位，<strong>滚动页面时位置不变</strong>。</p>
+        <p>👆 请看本页最顶部的绿色栏，它就是 <code>position: fixed; top: 0;</code> 的效果，无论你怎么滚动它都粘在顶部。</p>
+        <pre>
+.fixed-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;   /* 保证在最上层 */
+}</pre>
+    </div>
+
+    <!-- ==================== 练习4：bilibili 悬停动效 ==================== -->
+    <div class="section">
+        <h2>四、bilibili 鼠标悬停动效</h2>
+        <p>鼠标悬停在图片上：遮罩从底部升起 + 播放按钮浮现。</p>
+
+        <div class="bili-card">
+            <img src="遥远的她.png" alt="遥远的她">
+            <!-- 遮罩层 -->
+            <div class="bili-mask">遥远的她</div>
+            <!-- 播放按钮 -->
+            <img src="下载和播放.png" alt="播放" class="bili-play">
+        </div>
+
+        <h3>关键源码：</h3>
+        <pre>
+.bili-card { position: relative; overflow: hidden; }
+.bili-mask {
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 0;            /* 初始高度0 */
+    background: rgba(0,0,0,0.55);
+    transition: height 0.35s ease;      /* 高度过渡 */
+}
+.bili-play {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;                         /* 初始隐藏 */
+    transition: opacity 0.25s ease 0.15s; /* 延迟0.15s */
+}
+.bili-card:hover .bili-mask { height: 100%; }  /* 悬停打开遮罩 */
+.bili-card:hover .bili-play  { opacity: 1; }   /* 悬停显示按钮 */</pre>
+    </div>
+
+    <!-- ==================== 练习5+6：促销标志 ==================== -->
+    <div class="section">
+        <h2>五、促销标志（伪元素 ::before / ::after）</h2>
+        <p>原理：给商品图容器加 <code>position: relative</code>，然后用 <code>::before</code> 和 <code>::after</code> 伪元素在四个角叠加促销标志图。促销期加 <code>.prompt</code> 类，促销结束去掉即可，<strong>不改动 HTML 结构</strong>。</p>
+
+        <div class="item prompt">
+            <img src="哈根达斯.png" alt="哈根达斯">
+        </div>
+
+        <div class="item prompt">
+            <img src="黑衣.png" alt="黑衣">
+        </div>
+
+        <h3>关键源码：</h3>
+        <pre>
+.prompt { position: relative; }               /* 让伪元素以此为参照 */
+.prompt::before {
+    content: url('促销标志-左上.png');         /* 左上角 */
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+}
+.prompt::after {
+    content: url('促销标志-右下.png');         /* 右下角 */
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 10;
+}</pre>
+
+        <p style="margin-top: 15px; color: #888;">
+            💡 去掉促销：直接在 HTML 里把 <code>class="item prompt"</code> 改成 <code>class="item"</code>，促销标志就消失了，商品原图不变。
+        </p>
+    </div>
+
+</body>
+</html>
